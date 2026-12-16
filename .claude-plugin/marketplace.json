@@ -1,0 +1,14 @@
+{
+  "name": "rohitp30-yubikey",
+  "description": "Claude Code tools for flashing a local YubiKey.",
+  "owner": {
+    "name": "rohitp30"
+  },
+  "plugins": [
+    {
+      "name": "yubikey-alert",
+      "source": "./",
+      "description": "Flash a local YubiKey on demand or from a workflow you choose."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "yubikey-alert",
+  "displayName": "YubiKey Alert",
+  "version": "1.0.0",
+  "description": "Flash a local YubiKey with configurable smart-card pulses or a FIDO wink.",
+  "author": {
+    "name": "rohitp30",
+    "url": "https://github.com/rohitp30"
+  },
+  "repository": "https://github.com/rohitp30/yubikey-flash-skill",
+  "license": "MIT",
+  "skills": "./.claude/skills/"
+}

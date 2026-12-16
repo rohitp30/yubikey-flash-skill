@@ -3,6 +3,22 @@
 Use a USB YubiKey as a visual indicator from a terminal, script, hook, or
 coding agent. The caller decides when to flash the key and what pattern to use.
 
+## Install in Claude Code
+
+On the computer with the YubiKey plugged in, make sure Python 3.11+ is
+available. In Claude Code, run:
+
+```text
+/plugin marketplace add rohitp30/yubikey-flash-skill
+/plugin install yubikey-alert@rohitp30-yubikey
+/reload-plugins
+```
+
+Try `/yubikey-alert:yubikey-alert flash twice, slowly using the smart-card method`
+or `/yubikey-alert:yubikey-alert try one FIDO wink`. On first use, the skill
+sets up the selected method's Python dependency in the plugin's data directory.
+No separate checkout is needed.
+
 ```mermaid
 flowchart LR
     Caller["Agent, hook, or terminal"] -->|"Choose pulse timing"| SmartCard["Smart-card flash"]
@@ -22,7 +38,7 @@ Smart-card pulses were verified on macOS with a YubiKey 5C Nano (firmware
 5.7.4). The same model acknowledged FIDO winks without consistently showing a
 visible flash. Try the method you plan to use before wiring it into a workflow.
 
-## Install and try it
+## Run the CLI from a checkout
 
 On the computer with the key plugged in, clone this repository, open a terminal
 in the checkout, and create a virtual environment with Python 3.11 or newer:
@@ -57,13 +73,11 @@ support. Then send a single request and watch the LED:
 
 Both `--probe` commands check availability without flashing the key.
 
-## Use it with an agent
+## Use it from another project or workflow
 
-1. Complete setup for your preferred flash method.
-2. Start Claude Code in this checkout. It discovers the
-   [`yubikey-alert` skill](.claude/skills/yubikey-alert/SKILL.md) automatically.
-3. Ask it to flash the key and specify a pattern or condition. For example:
-   “Flash my YubiKey twice when the build finishes.”
+When you start Claude Code in a checkout, it can also load the
+[`yubikey-alert` project skill](.claude/skills/yubikey-alert/SKILL.md) directly.
+Set up `.venv` as above and run `/yubikey-alert` in that session.
 
 For recurring alerts, configure your agent or automation tool to run the
 command on the event you choose. The skill tells the agent how to flash the
