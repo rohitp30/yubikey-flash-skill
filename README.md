@@ -1,12 +1,12 @@
 # YubiKey Alert
 
-Use a USB YubiKey as a visual indicator from a terminal, script, hook, or
-coding agent. The caller decides when to flash the key and what pattern to use.
+Flash the LED on a USB YubiKey from a coding agent, terminal, script, or hook.
+Choose when it flashes and how many pulses to send.
 
 ## Install in Claude Code
 
-On the computer with the YubiKey plugged in, make sure Python 3.11+ is
-available. In Claude Code, run:
+Plug the YubiKey into a computer with Python 3.11 or newer. In Claude Code on
+that computer, run:
 
 ```text
 /plugin marketplace add rohitp30/yubikey-flash-skill
@@ -14,10 +14,22 @@ available. In Claude Code, run:
 /reload-plugins
 ```
 
-Try `/yubikey-alert:yubikey-alert flash twice, slowly using the smart-card method`
-or `/yubikey-alert:yubikey-alert try one FIDO wink`. On first use, the skill
-sets up the selected method's Python dependency in the plugin's data directory.
-No separate checkout is needed.
+The first time you use either flash method, Claude installs its Python
+dependency in the plugin's data directory. You don't need to clone the repo.
+
+## Example prompts
+
+You can also ask Claude normally. Give each alert a different pulse count if you
+want to tell them apart without checking the terminal.
+
+- “Keep working. If you hit a decision that needs my input, flash my YubiKey twice and leave the question in chat.”
+- “Run the full test suite. Flash my YubiKey three times if any tests fail, then summarize the failures.”
+- “Start the local app and flash once when its health check passes.”
+- “Flash once if the build succeeds or three times if it fails. Stay quiet while it's running.”
+- “In this project, add a hook that flashes my YubiKey when Claude asks me to approve a tool.”
+
+Recurring alerts need a hook. Ask Claude to set one up for the event you want
+to watch.
 
 ```mermaid
 flowchart LR
@@ -31,17 +43,17 @@ flowchart LR
 
 | Method | When to use it | Requirements and trade-offs |
 | --- | --- | --- |
-| **Smart-card flash** | Use for alerts that need a recognizable pattern, such as two short pulses or a slow three-pulse sequence. | Requires USB CCID and PIV. Pulse timing is approximate. The command acquires exclusive access and power-cycles the smart-card interface, so use it while the key is idle. |
-| **FIDO wink** | Try for a simple identification blink, or when the key is FIDO-only or should remain available for smart-card use. | Requires USB FIDO and `WINK` support. The key decides what each wink looks like; only the gap between requests is adjustable. Acknowledgment doesn't guarantee a visible flash. |
+| Smart-card flash | Use it when the pattern matters, such as two short pulses or three slow ones. | Requires USB CCID and PIV. Timing is approximate. The command takes exclusive access and power-cycles the smart-card interface, so use it while the key is idle. |
+| FIDO wink | Try it to spot a key, or when you want to leave its smart-card interface alone. It can also work with a FIDO-only key. | Requires USB FIDO and `WINK` support. The key controls the blink. You can adjust the gap between requests, but a successful request may produce no visible flash. |
 
-Smart-card pulses were verified on macOS with a YubiKey 5C Nano (firmware
-5.7.4). The same model acknowledged FIDO winks without consistently showing a
-visible flash. Try the method you plan to use before wiring it into a workflow.
+On macOS, smart-card pulses were visible on a YubiKey 5C Nano (firmware
+5.7.4). That key acknowledged FIDO wink requests, but the flashes weren't
+consistently visible. Try a flash before setting up a hook.
 
 ## Run the CLI from a checkout
 
-On the computer with the key plugged in, clone this repository, open a terminal
-in the checkout, and create a virtual environment with Python 3.11 or newer:
+Clone the repo on the computer with the key plugged in. From the checkout,
+create a virtual environment using Python 3.11 or newer:
 
 ```sh
 python3 -m venv .venv
@@ -49,8 +61,8 @@ python3 -m venv .venv
 
 ### Smart-card flash
 
-Install the smart-card dependency, check that exactly one YubiKey reader is
-detected, then try three pulses:
+Install the smart-card dependency, check that the probe finds exactly one
+YubiKey reader, and try three pulses:
 
 ```sh
 .venv/bin/python -m pip install 'pyscard>=2.3,<3'
@@ -62,8 +74,8 @@ Set `--count` to 1–5 and `--on-ms` / `--off-ms` to 200–1500 ms.
 
 ### FIDO wink
 
-Install the FIDO dependency and check that the connected key advertises wink
-support. Then send a single request and watch the LED:
+Install the FIDO dependency, check that the key supports wink, then send one
+request and watch the LED:
 
 ```sh
 .venv/bin/python -m pip install 'fido2>=2.2,<3'
@@ -75,13 +87,10 @@ Both `--probe` commands check availability without flashing the key.
 
 ## Use it from another project or workflow
 
-When you start Claude Code in a checkout, it can also load the
-[`yubikey-alert` project skill](.claude/skills/yubikey-alert/SKILL.md) directly.
-Set up `.venv` as above and run `/yubikey-alert` in that session.
-
-For recurring alerts, configure your agent or automation tool to run the
-command on the event you choose. The skill tells the agent how to flash the
-key; it doesn't monitor events or install hooks.
+Claude Code can also load the
+[`yubikey-alert` project skill](.claude/skills/yubikey-alert/SKILL.md) when you
+start it from this checkout. Set up `.venv` first, then use any of the prompts
+above.
 
 From another project, agent, or hook, use absolute paths to the interpreter
 and script on the machine with the key:
